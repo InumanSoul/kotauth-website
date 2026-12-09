@@ -1,0 +1,15 @@
+---
+// Title and intro on the blue band of the inner pages.
+interface Props {
+  title: string;
+  lede: string;
+}
+const { title, lede } = Astro.props;
+---
+
+<section class="hero pb-[72px] pt-14">
+  <div class="wrap flex flex-col gap-4">
+    <h1 class="max-w-[820px] text-[clamp(36px,4.2vw,56px)] leading-[1.05] tracking-[-0.03em]">{title}</h1>
+    <p class="max-w-[640px] text-[18.5px] leading-relaxed">{lede}</p>
+  </div>
+</section>

@@ -1,0 +1,43 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import ContactForm from '@/components/ContactForm.astro';
+import { links } from '@/config/site';
+import { t, localeStaticPaths, getLocalizedPath, defaultLocale, type Locale } from '@/i18n';
+
+export const getStaticPaths = localeStaticPaths;
+
+const locale = (Astro.params.lang ?? defaultLocale) as Locale;
+const i18n = t(locale);
+const c = i18n.contact;
+const cards = [
+  { ...c.cards.bug, href: links.issues },
+  { ...c.cards.question, href: links.discussions },
+  { ...c.cards.security, href: `${getLocalizedPath('/security', locale)}#report` },
+];
+---
+
+<BaseLayout title={i18n.meta.contact.title} description={i18n.meta.contact.description} path="/contact" locale={locale} closing={false}>
+  <PageHero title={c.title} lede={c.lede} />
+
+  <section class="sec border-t-0 bg-kotauth-bg-primary">
+    <div class="wrap">
+      <div class="card-grid">
+        {cards.map((card) => (
+          <div class="card">
+            <h3>{card.title}</h3>
+            <p>{card.body}</p>
+            <a class="text-link text-[14.5px]" href={card.href}>{card.link}</a>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="sec bg-kotauth-bg-secondary">
+    <div class="wrap !flex-row flex-wrap !gap-x-14 !gap-y-8">
+      <div class="sh flex-[1_1_320px]"><h2 class="h2">{c.write.title}</h2><p class="lead">{c.write.lede}</p></div>
+      <ContactForm copy={c.form} locale={locale} />
+    </div>
+  </section>
+</BaseLayout>

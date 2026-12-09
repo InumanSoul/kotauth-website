@@ -2,232 +2,242 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Design tokens. Values are space-separated RGB channels so Tailwind can add alpha.
+ * Light on :root, dark on html.dark (set before first paint by BaseLayout's head script).
+ * Design source: website-redesign/*.dc.html, `.kt` and `.kt.dark`.
+ */
 @layer base {
   :root {
-    /* Kotauth Light Theme */
-    --background: 0 0% 100%;
-    --foreground: 222 47% 11%;
-    --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
-    --primary: 197 100% 33%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 210 20% 96%;
-    --secondary-foreground: 222 47% 11%;
-    --muted: 210 20% 96%;
-    --muted-foreground: 215 16% 47%;
-    --accent: 210 20% 96%;
-    --accent-foreground: 222 47% 11%;
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 214 32% 91%;
-    --input: 214 32% 91%;
-    --ring: 197 100% 33%;
-    --radius: 0;
+    color-scheme: light;
 
-    /* Custom Kotauth Light Properties — space-separated RGB channels for Tailwind alpha support */
-    --kotauth-primary: 0 119 168;
-    --kotauth-primary-light: 0 144 203;
-    --kotauth-primary-dark: 0 90 128;
-    --kotauth-bg-primary: 255 255 255;
-    --kotauth-bg-secondary: 248 250 252;
-    --kotauth-bg-tertiary: 241 245 249;
-    --kotauth-bg-code: 13 17 23;
-    --kotauth-surface-1: 255 255 255;
-    --kotauth-surface-2: 226 232 240;
-    --kotauth-surface-3: 203 213 225;
-    --kotauth-text-primary: 15 23 42;
-    --kotauth-text-secondary: 71 85 105;
-    --kotauth-text-tertiary: 100 116 139;
-    --kotauth-text-muted: 148 163 184;
-    --kotauth-success: 16 185 129;
-    --kotauth-warning: 245 158 11;
-    --kotauth-error: 239 68 68;
+    /* Fixed brand colors, the same in both themes */
+    --kotauth-primary: 0 119 168;        /* #0077A8: filled buttons, badges */
+    --kotauth-primary-light: 0 144 203;  /* #0090CB: focus ring */
+    --kotauth-primary-dark: 0 90 128;    /* #005A80 */
+    --kotauth-on-hero: 255 255 255;      /* text and outlines on the blue band */
+    --kotauth-ink: 10 15 20;             /* #0A0F14: text on white buttons */
+    --kotauth-shadow: 15 22 41;
+    --kotauth-bg-code: 13 17 23;         /* #0D1117 */
+    --kotauth-code-fg: 230 237 243;      /* #E6EDF3 */
+    --kotauth-code-border: 36 50 64;     /* #243240 */
+    --kotauth-shot-bg: 12 12 14;         /* backdrop behind console screenshots */
+    --kotauth-shot-bg-warm: 250 247 242; /* backdrop behind the account-portal screenshot */
+
+    /* Theme colors: light */
+    --kotauth-bg-primary: 255 255 255;    /* --bg */
+    --kotauth-bg-secondary: 248 250 252;  /* --bg2 */
+    --kotauth-surface-1: 255 255 255;     /* --card */
+    --kotauth-surface-2: 226 232 240;     /* --line */
+    --kotauth-surface-3: 203 213 225;     /* --line2 */
+    --kotauth-text-primary: 15 23 42;     /* --fg */
+    --kotauth-text-secondary: 71 85 105;  /* --fg2 */
+    --kotauth-text-tertiary: 100 116 139; /* --fg3 */
+    --kotauth-link: 0 119 168;            /* --pri */
+    --kotauth-hero: 0 119 168;            /* --hero */
+    --kotauth-shot-border: 10 15 20;      /* --shotb */
+    --kotauth-danger: 180 35 24;          /* Security tag, #B42318 */
   }
 
-  /* Dark contrast sections */
-  .dark-section {
-    --kotauth-bg-primary: 10 15 20;
-    --kotauth-bg-secondary: 13 19 26;
-    --kotauth-bg-tertiary: 17 24 32;
-    --kotauth-surface-1: 22 31 40;
-    --kotauth-surface-2: 28 39 51;
-    --kotauth-surface-3: 34 48 61;
-    --kotauth-text-primary: 240 244 248;
-    --kotauth-text-secondary: 148 163 184;
-    --kotauth-text-tertiary: 100 116 139;
-    --kotauth-text-muted: 71 85 105;
-  }
-}
-
-@layer base {
-  * {
-    @apply border-border;
-  }
-
-  html {
-    scroll-behavior: smooth;
+  html.dark {
+    color-scheme: dark;
+    --kotauth-bg-primary: 10 15 20;       /* #0A0F14 */
+    --kotauth-bg-secondary: 13 19 26;     /* #0D131A */
+    --kotauth-surface-1: 22 31 40;        /* #161F28 */
+    --kotauth-surface-2: 28 39 51;        /* #1C2733 */
+    --kotauth-surface-3: 42 55 68;        /* #2A3744 */
+    --kotauth-text-primary: 240 244 248;  /* #F0F4F8 */
+    --kotauth-text-secondary: 168 180 194;/* #A8B4C2 */
+    --kotauth-text-tertiary: 139 151 165; /* #8B97A5 */
+    --kotauth-link: 79 179 222;           /* #4FB3DE */
+    --kotauth-hero: 0 90 128;             /* #005A80 */
+    --kotauth-shot-border: 42 55 68;      /* #2A3744 */
+    --kotauth-danger: 249 112 102;        /* #F97066 */
   }
 
   body {
-    @apply bg-kotauth-bg-primary text-kotauth-text-primary antialiased;
-    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    background: rgb(var(--kotauth-bg-primary));
+    color: rgb(var(--kotauth-text-primary));
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
-  h1, h2, h3, h4, h5, h6, .font-heading {
-    font-family: 'Space Grotesk', system-ui, sans-serif !important;
+  h1, h2, h3 {
+    font-family: var(--font-heading);
     font-weight: 700;
+    text-wrap: balance;
+    color: rgb(var(--kotauth-text-primary));
   }
 
-  code, pre, .font-mono {
-    font-family: 'JetBrains Mono', monospace;
+  a {
+    color: rgb(var(--kotauth-link));
+    text-decoration: none;
   }
+  a:hover { text-decoration: underline; }
+
+  button { font: inherit; cursor: pointer; }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--kotauth-primary-light));
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: rgb(var(--kotauth-primary) / 0.2);
+    color: rgb(var(--kotauth-text-primary));
+  }
+
+  [hidden] { display: none !important; }
 }
 
 @layer components {
-  .gradient-text {
-    @apply bg-clip-text text-transparent;
-    background-image: linear-gradient(135deg, rgb(var(--kotauth-primary)) 0%, rgb(var(--kotauth-primary-light)) 100%);
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+  .mono { font-family: var(--font-mono); }
+
+  /* Blue band: header + page hero, and the closing call to action */
+  .hero { background: rgb(var(--kotauth-hero)); color: rgb(var(--kotauth-on-hero)); }
+  .hero h1, .hero h2, .hero p { color: rgb(var(--kotauth-on-hero)); }
+  .hero :focus-visible { outline-color: rgb(var(--kotauth-on-hero)); }
+  /* The band ends 260px into the screenshot at desktop width; on narrow screens the shot is shorter, so the cut scales with it. */
+  .hero-fade {
+    background: linear-gradient(
+      rgb(var(--kotauth-hero)) 0,
+      rgb(var(--kotauth-hero)) calc(100% - min(260px, 27vw)),
+      rgb(var(--kotauth-bg-secondary)) calc(100% - min(260px, 27vw))
+    );
   }
 
-  .glow-primary {
-    box-shadow: 0 0 40px rgba(0, 119, 168, 0.15);
+  .h2 { font-size: clamp(30px, 3.4vw, 44px); line-height: 1.08; letter-spacing: -0.025em; }
+  .lead { font-size: 17.5px; line-height: 1.6; color: rgb(var(--kotauth-text-secondary)); }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    height: 52px; padding: 0 26px; font-weight: 600; font-size: 15.5px; border: 0;
+  }
+  a.btn:hover, a.obtn:hover, a.hbtn:hover { text-decoration: none; }
+  .btn-on-hero { background: rgb(var(--kotauth-on-hero)); color: rgb(var(--kotauth-ink)); }
+  .btn-inverse { background: rgb(var(--kotauth-text-primary)); color: rgb(var(--kotauth-bg-primary)); }
+  .btn-primary { background: rgb(var(--kotauth-primary)); color: rgb(var(--kotauth-on-hero)); }
+  .obtn {
+    display: inline-flex; align-items: center; gap: 8px; height: 52px; padding: 0 24px;
+    border: 1px solid rgb(var(--kotauth-on-hero) / 0.6); color: rgb(var(--kotauth-on-hero));
+    font-weight: 600; font-size: 15.5px;
+  }
+  .hbtn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    height: 44px; min-width: 44px; padding: 0 10px; background: transparent;
+    border: 1px solid rgb(var(--kotauth-on-hero) / 0.45); color: rgb(var(--kotauth-on-hero));
+    font-size: 13px; font-weight: 600;
+  }
+  .hero .hbtn:hover, .hero .obtn:hover { background: rgb(var(--kotauth-on-hero) / 0.14); }
+  .cbtn {
+    display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px;
+    background: rgb(var(--kotauth-surface-1)); border: 1px solid rgb(var(--kotauth-surface-3));
+    color: rgb(var(--kotauth-text-primary));
+  }
+  .text-link {
+    display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; font-size: 15px;
   }
 
-  .glow-primary-lg {
-    box-shadow: 0 0 60px rgba(0, 119, 168, 0.2);
+  /* Code */
+  pre.code {
+    margin: 0; background: rgb(var(--kotauth-bg-code)); color: rgb(var(--kotauth-code-fg));
+    padding: 20px 22px; font-family: var(--font-mono); font-size: 13.5px; line-height: 1.8;
+    overflow-x: auto; border: 1px solid rgb(var(--kotauth-code-border));
   }
 
-  .code-block {
-    @apply bg-kotauth-bg-code border border-kotauth-surface-2;
+  /* Screenshots */
+  .shot {
+    margin: 0; background: rgb(var(--kotauth-shot-bg)); border: 1px solid rgb(var(--kotauth-surface-3));
+    box-shadow: 0 30px 60px -30px rgb(var(--kotauth-shadow) / 0.45);
+  }
+  .shot img { display: block; width: 100%; height: auto; }
+  .shot-hero { border-color: rgb(var(--kotauth-shot-border)); }
+  .shot-caption { font-size: 13px; color: rgb(var(--kotauth-text-tertiary)); }
+  html.dark .invert-dark { filter: brightness(0) invert(1); }
+
+  /* Home: trust strip, feature tiles, sign-in points, integration chips */
+  .eco { display: block; width: 40px; height: 40px; object-fit: contain; }
+  .tile {
+    flex: 1 1 440px; min-width: 0; background: rgb(var(--kotauth-surface-1));
+    border: 1px solid rgb(var(--kotauth-surface-2)); display: flex; flex-direction: column;
+  }
+  .tile img {
+    display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; object-position: left top;
+    background: rgb(var(--kotauth-shot-bg)); border-bottom: 1px solid rgb(var(--kotauth-surface-2));
+  }
+  .tile img.tile-img-warm { background: rgb(var(--kotauth-shot-bg-warm)); }
+  .tile-body { padding: 22px 24px 24px; display: flex; flex-direction: column; gap: 8px; }
+  .tile h3 { font-size: 19px; }
+  .tile p { font-size: 14.5px; line-height: 1.6; color: rgb(var(--kotauth-text-secondary)); }
+  .tile a { font-size: 14.5px; font-weight: 600; display: inline-flex; align-items: center; min-height: 44px; margin-bottom: -12px; }
+  .pt {
+    display: flex; flex-direction: column; gap: 6px; padding: 22px 0;
+    border-top: 1px solid rgb(var(--kotauth-surface-3));
+    font-size: 14.5px; line-height: 1.6; color: rgb(var(--kotauth-text-secondary));
+  }
+  .pt:last-child { border-bottom: 1px solid rgb(var(--kotauth-surface-3)); }
+  .pt strong { font-family: var(--font-heading); font-size: 17px; color: rgb(var(--kotauth-text-primary)); }
+  .chip {
+    display: inline-flex; align-items: center; height: 40px; padding: 0 14px;
+    border: 1px solid rgb(var(--kotauth-surface-3)); background: rgb(var(--kotauth-surface-1));
+    font-size: 14px; font-weight: 600; color: rgb(var(--kotauth-text-primary));
   }
 
-  .card-hover {
-    @apply transition-all duration-300;
+  /* Inner pages: sections, cards, split lists */
+  .sec { border-top: 1px solid rgb(var(--kotauth-surface-2)); padding: 72px 0; }
+  .sec > .wrap { display: flex; flex-direction: column; gap: 32px; }
+  .sh { max-width: 720px; display: flex; flex-direction: column; gap: 10px; }
+  .card {
+    background: rgb(var(--kotauth-surface-1)); border: 1px solid rgb(var(--kotauth-surface-2));
+    padding: 24px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .card h3 { font-size: 17.5px; }
+  .card p { font-size: 14.5px; line-height: 1.6; color: rgb(var(--kotauth-text-secondary)); }
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 20px; }
+
+  .split { display: flex; flex-wrap: wrap; gap: 16px 48px; padding: 36px 0; border-top: 1px solid rgb(var(--kotauth-surface-2)); }
+  .split-l { flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+  .split-l h2 { font-size: 24px; letter-spacing: -0.01em; }
+  .split-l p { font-size: 14px; line-height: 1.5; color: rgb(var(--kotauth-text-tertiary)); }
+  .split-r { flex: 3 1 520px; min-width: 0; display: flex; flex-direction: column; }
+  .li {
+    display: flex; flex-wrap: wrap; gap: 4px 20px; align-items: baseline; padding: 14px 0; margin: 0;
+    border-top: 1px solid rgb(var(--kotauth-surface-2));
+    font-size: 15px; line-height: 1.5; color: rgb(var(--kotauth-text-secondary));
+  }
+  .li:first-child { border-top: 0; padding-top: 0; }
+  .li strong { flex: 0 0 250px; color: rgb(var(--kotauth-text-primary)); }
+  .li .d { flex: 1 1 280px; }
+  .tg { flex: 0 0 86px; font-family: var(--font-mono); font-size: 12px; font-weight: 500; color: rgb(var(--kotauth-text-secondary)); }
+  .tg-add { color: rgb(var(--kotauth-link)); }
+  .tg-sec, .tg-breaking { color: rgb(var(--kotauth-danger)); }
+  .badge {
+    font-family: var(--font-mono); font-size: 11.5px; padding: 3px 8px; align-self: flex-start;
+    background: rgb(var(--kotauth-primary)); color: rgb(var(--kotauth-on-hero));
   }
 
-  .card-hover:hover {
-    @apply -translate-y-1;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+  /* Forms */
+  .fld { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; color: rgb(var(--kotauth-text-primary)); }
+  .fld input, .fld select, .fld textarea {
+    font: inherit; font-weight: 400; font-size: 15px; min-height: 46px; padding: 10px 12px;
+    border: 1px solid rgb(var(--kotauth-surface-3)); background: rgb(var(--kotauth-surface-1));
+    color: rgb(var(--kotauth-text-primary)); border-radius: 0; box-sizing: border-box; width: 100%;
   }
 
-  .btn-primary {
-    @apply bg-kotauth-primary text-white px-6 py-3 font-medium transition-all duration-200;
-  }
-
-  .btn-primary:hover {
-    @apply bg-kotauth-primary-light -translate-y-0.5;
-    box-shadow: 0 4px 12px rgba(0, 119, 168, 0.25);
-  }
-
-  .btn-secondary {
-    @apply border border-kotauth-surface-2 text-kotauth-text-primary px-6 py-3 font-medium transition-all duration-200;
-  }
-
-  .btn-secondary:hover {
-    @apply border-kotauth-primary text-kotauth-primary;
-  }
-
-  .section-container {
-    @apply max-w-7xl mx-auto px-5 sm:px-8 lg:px-12;
-  }
-
+  /* Small label above a page title (legal pages) */
   .eyebrow {
-    @apply text-xs font-medium tracking-widest uppercase text-kotauth-primary;
-    font-family: 'Space Grotesk', system-ui, sans-serif;
-  }
-}
-
-@layer utilities {
-  .animation-paused {
-    animation-play-state: paused;
+    font-family: var(--font-heading); font-size: 12px; font-weight: 500;
+    letter-spacing: 0.1em; text-transform: uppercase; color: rgb(var(--kotauth-link));
   }
 
-  .backdrop-blur-fallback {
-    @apply bg-kotauth-bg-primary/95;
-  }
-
-  @supports (backdrop-filter: blur(12px)) {
-    .backdrop-blur-fallback {
-      @apply bg-kotauth-bg-primary/90 backdrop-blur-xl;
-    }
-  }
+  /* Footer links: 44px tap targets */
+  .foot-col { display: flex; flex-direction: column; font-size: 14px; }
+  .foot-col a { display: flex; align-items: center; min-height: 44px; color: rgb(var(--kotauth-text-secondary)); }
 }
 
-/* Scroll-reveal */
-[data-reveal] {
-  opacity: 0;
-  transform: translateY(24px);
-  transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1),
-              transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-[data-reveal].revealed {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-/* Decorative animations */
-@keyframes glow-drift {
-  0%   { transform: translateX(-30%) translateY(0);  opacity: 0.4; }
-  25%  { transform: translateX(0%) translateY(-8%);  opacity: 0.6; }
-  50%  { transform: translateX(30%) translateY(0);   opacity: 0.8; }
-  75%  { transform: translateX(0%) translateY(8%);   opacity: 0.6; }
-  100% { transform: translateX(-30%) translateY(0);  opacity: 0.4; }
-}
-
-@keyframes floating-orb {
-  0%, 100% { transform: translate(0, 0); }
-  50%      { transform: translate(10px, -20px); }
-}
-
-.glow-drift {
-  --glow-duration: 12s;
-  animation: glow-drift var(--glow-duration) ease-in-out infinite;
-}
-.floating-orb { animation: floating-orb 10s ease-in-out infinite; }
-
-/* Crossfade for tab/theme switching */
-.crossfade-enter {
-  animation: fade-in 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-@keyframes fade-in {
-  from { opacity: 0; transform: translateY(6px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-/* MCP chat bubbles */
-.mcp-bubble,
-.mcp-tool {
-  transition: opacity 0.5s ease, transform 0.5s ease;
-  transform: translateY(8px);
-}
-.mcp-bubble.visible,
-.mcp-tool.visible {
-  opacity: 1 !important;
-  transform: translateY(0);
-}
-
-/* Reduced motion */
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}
-
-/* Scrollbar */
-::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: rgb(var(--kotauth-bg-secondary)); }
-::-webkit-scrollbar-thumb { background: rgb(var(--kotauth-surface-2)); }
-::-webkit-scrollbar-thumb:hover { background: rgb(var(--kotauth-surface-3)); }
-
-/* Selection */
-::selection {
-  background: rgba(0, 119, 168, 0.15);
-  color: rgb(var(--kotauth-text-primary));
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
 }

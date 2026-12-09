@@ -1,32 +1,39 @@
 ---
 import '@/styles/global.css';
-import Navbar from '@/components/Navbar.astro';
-import Footer from '@/components/Footer.astro';
-import { type Locale, defaultLocale, getAlternateLinks, stripLocalePrefix } from '@/i18n';
+import { Font } from 'astro:assets';
+import SiteHeader from '@/components/SiteHeader.astro';
+import SiteFooter from '@/components/SiteFooter.astro';
+import ClosingBand from '@/components/ClosingBand.astro';
+import { SITE_URL, VERSION, links } from '@/config/site';
+import { type Locale, defaultLocale, getAlternateLinks, getLocalizedPath, t } from '@/i18n';
 
-const BASE_URL = 'https://kotauth.com';
 const SITE_NAME = 'Kotauth';
 
 interface Props {
-  title?: string;
-  description?: string;
-  path?: string;
+  title: string;
+  description: string;
+  /** Path without the locale prefix, e.g. "/features". */
+  path: string;
+  locale?: Locale;
+  /** Show the blue "Give your next customer…" band above the footer. */
+  closing?: boolean;
   ogImage?: string;
 }
 
 const {
-  title: rawTitle = 'Kotauth - Identity Infrastructure for Modern Applications',
-  description = 'The self-hosted authentication platform that combines enterprise power with developer experience. OAuth2, OIDC, Multi-Tenancy, MFA. Deploy in under a minute.',
-  path = '/',
-  ogImage = `${BASE_URL}/og-image.png`,
+  title: rawTitle,
+  description,
+  path,
+  locale = (Astro.currentLocale ?? defaultLocale) as Locale,
+  closing = true,
+  ogImage = `${SITE_URL}/og-image.png`,
 } = Astro.props;
 
-const locale = (Astro.currentLocale ?? defaultLocale) as Locale;
-const cleanPath = stripLocalePrefix(path);
-const alternateLinks = getAlternateLinks(cleanPath);
-
+const i18n = t(locale);
 const title = rawTitle.includes(SITE_NAME) ? rawTitle : `${rawTitle} | ${SITE_NAME}`;
-const canonicalUrl = `${BASE_URL}${path}`;
+const canonicalUrl = `${SITE_URL}${getLocalizedPath(path, locale)}`;
+const alternateLinks = getAlternateLinks(path);
+const ogLocale = { en: 'en_US', es: 'es_ES', 'pt-br': 'pt_BR' }[locale];
 ---
 
 <!doctype html>
@@ -34,9 +41,20 @@ const canonicalUrl = `${BASE_URL}${path}`;
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Theme before first paint: a saved choice wins, otherwise follow the system. -->
+    <script is:inline>
+      (function () {
+        var dark;
+        try { var saved = localStorage.getItem('kotauth-theme'); } catch (e) {}
+        if (saved === 'dark' || saved === 'light') dark = saved === 'dark';
+        else dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (dark) document.documentElement.classList.add('dark');
+      })();
+    </script>
+
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="keywords" content="authentication, identity management, self-hosted auth, open-source auth, OAuth2, OIDC, SSO, JWT, multi-tenant, MFA, Docker auth" />
     <meta name="author" content="@InumanSoul, Kotauth Team" />
 
     <!-- Open Graph -->
@@ -48,6 +66,7 @@ const canonicalUrl = `${BASE_URL}${path}`;
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:locale" content={ogLocale} />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
@@ -60,9 +79,9 @@ const canonicalUrl = `${BASE_URL}${path}`;
     <!-- Canonical + hreflang -->
     <link rel="canonical" href={canonicalUrl} />
     {alternateLinks.map(({ locale: l, href }) => (
-      <link rel="alternate" hreflang={l} href={`${BASE_URL}${href}`} />
+      <link rel="alternate" hreflang={l} href={`${SITE_URL}${href}`} />
     ))}
-    <link rel="alternate" hreflang="x-default" href={`${BASE_URL}${cleanPath}`} />
+    <link rel="alternate" hreflang="x-default" href={`${SITE_URL}${getLocalizedPath(path, defaultLocale)}`} />
 
     <!-- JSON-LD Structured Data -->
     <script type="application/ld+json" set:html={JSON.stringify({
@@ -71,11 +90,11 @@ const canonicalUrl = `${BASE_URL}${path}`;
       "name": "Kotauth",
       "applicationCategory": "SecurityApplication",
       "operatingSystem": "Linux, Docker",
-      "description": "Open-source, self-hosted authentication and identity management platform. OAuth2/OIDC compliant, multi-tenant, Docker-native.",
-      "url": "https://kotauth.dev",
-      "softwareVersion": "1.31.0",
+      "description": "Open-source identity for B2B SaaS. Each customer gets a workspace with its own users, branding, domain and single sign-on.",
+      "url": SITE_URL,
+      "softwareVersion": VERSION,
       "license": "https://opensource.org/licenses/MIT",
-      "codeRepository": "https://github.com/InumanSoul/kotauth",
+      "codeRepository": links.github,
       "programmingLanguage": "Kotlin",
       "author": {
         "@type": "Person",
@@ -118,31 +137,33 @@ const canonicalUrl = `${BASE_URL}${path}`;
       ]
     })} />
 
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <!-- Self-hosted fonts; preload only what the first screen needs. -->
+    <Font cssVariable="--font-sans" preload={[{ weight: 400 }, { weight: 600 }]} />
+    <Font cssVariable="--font-heading" preload={[{ weight: 700 }]} />
+    <Font cssVariable="--font-mono" />
 
-    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="/brand/kotauth-favicon.svg" />
     <link rel="icon" type="image/png" href="/kotauth-favicon.png" />
-
-    <!-- LLMs -->
+    <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="llms-txt" href="/llms.txt" />
 
-    <!-- Locale auto-detection (runs once per session on default-locale pages) -->
+    <!-- Locale auto-detection: once per session on English pages, and never after a pick from the language menu. -->
     <script is:inline>
       (function () {
         var p = location.pathname;
         if (p.startsWith('/es') || p.startsWith('/pt-br')) return;
-        if (sessionStorage.getItem('kauth-lang')) return;
-        sessionStorage.setItem('kauth-lang', '1');
+        try {
+          if (localStorage.getItem('kotauth-lang')) return;
+          if (sessionStorage.getItem('kauth-lang')) return;
+          sessionStorage.setItem('kauth-lang', '1');
+        } catch (e) { return; }
         var langs = navigator.languages || [navigator.language];
         var map = { es: '/es', pt: '/pt-br', 'pt-br': '/pt-br' };
         for (var i = 0; i < langs.length; i++) {
           var tag = langs[i].toLowerCase();
           if (tag === 'en' || tag.startsWith('en-')) return;
           var match = map[tag] || map[tag.split('-')[0]];
-          if (match) { location.replace(p === '/' ? match : match + p); return; }
+          if (match) { location.replace(match + p); return; }
         }
       })();
     </script>
@@ -160,35 +181,27 @@ const canonicalUrl = `${BASE_URL}${path}`;
     </script>
     <script src="https://openpanel.dev/op1.js" defer async></script>
   </head>
-  <body class="min-h-screen bg-kotauth-bg-primary">
-    <Navbar />
-    <main>
+  <body>
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:bg-kotauth-surface-1 focus:px-4 focus:py-3 focus:text-kotauth-text-primary">
+      {i18n.common.skipToContent}
+    </a>
+    <div class="hero">
+      <SiteHeader locale={locale} />
+    </div>
+    <main id="main">
       <slot />
     </main>
-    <Footer />
+    {closing && <ClosingBand locale={locale} />}
+    <SiteFooter locale={locale} />
 
-    <!-- Site-wide interactions: scroll reveal, copy, tabs, themes, contact form -->
+    <!-- Follow system theme changes until the visitor picks one. -->
     <script is:inline>
       (function () {
-        // ── Scroll-reveal observer ──
-        var io = new IntersectionObserver(
-          function (entries) {
-            entries.forEach(function (e) {
-              if (e.isIntersecting) {
-                var d = +(e.target.dataset.revealDelay || 0);
-                if (d) {
-                  setTimeout(function () { e.target.classList.add('revealed'); }, d);
-                } else {
-                  e.target.classList.add('revealed');
-                }
-                io.unobserve(e.target);
-              }
-            });
-          },
-          { rootMargin: '-80px 0px' }
-        );
-        document.querySelectorAll('[data-reveal]').forEach(function (el) { io.observe(el); });
-
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener('change', function (e) {
+          try { if (localStorage.getItem('kotauth-theme')) return; } catch (err) {}
+          document.documentElement.classList.toggle('dark', e.matches);
+        });
       })();
     </script>
   </body>

@@ -1,0 +1,65 @@
+---
+import { QUICKSTART_COMMANDS, links } from '@/config/site';
+import type { Translations } from '@/i18n';
+
+interface Props {
+  copy: Translations['home']['start'];
+}
+const { copy } = Astro.props;
+---
+
+<section id="start" class="border-t border-kotauth-surface-2 bg-kotauth-bg-primary py-[72px]">
+  <div class="wrap flex flex-wrap items-center gap-x-14 gap-y-8">
+    <div class="flex min-w-0 flex-[1_1_380px] flex-col gap-3.5">
+      <h2 class="h2">{copy.title}</h2>
+      <p class="lead">{copy.lede}</p>
+    </div>
+    <div class="flex min-w-0 flex-[1.2_1_460px] flex-col gap-3" data-copy-block>
+      <pre class="code" data-copy-source>{QUICKSTART_COMMANDS}</pre>
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-2.5">
+        <button
+          type="button"
+          class="btn-primary inline-flex h-11 items-center px-[18px] text-sm font-semibold"
+          data-copy-button
+          data-label-copy={copy.copy}
+          data-label-copied={copy.copied}
+        >
+          {copy.copy}
+        </button>
+        <span class="sr-only" aria-live="polite" data-copy-status></span>
+        <a href={links.quickstart} class="text-link text-[14.5px]">{copy.quickstart}</a>
+        <span class="text-[13px] text-kotauth-text-tertiary">{copy.needs}</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-copy-block]').forEach((block) => {
+    const button = block.querySelector<HTMLButtonElement>('[data-copy-button]')!;
+    const source = block.querySelector<HTMLElement>('[data-copy-source]')!;
+    const status = block.querySelector<HTMLElement>('[data-copy-status]')!;
+    let timer: number | undefined;
+
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(source.textContent ?? '');
+      } catch {
+        // No clipboard access: select the commands so the visitor can copy them by hand.
+        const range = document.createRange();
+        range.selectNodeContents(source);
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+        return;
+      }
+      button.textContent = button.dataset.labelCopied!;
+      status.textContent = button.dataset.labelCopied!;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        button.textContent = button.dataset.labelCopy!;
+        status.textContent = '';
+      }, 2500);
+    });
+  });
+</script>

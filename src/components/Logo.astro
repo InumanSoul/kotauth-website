@@ -1,0 +1,32 @@
+---
+// The Kotauth wordmark, inlined from the single source file public/brand/kotauth-positive.svg.
+// Its paths carry no fill, so fill="currentColor" lets the surrounding text color decide:
+// white on the blue band, and theme-aware in the footer.
+import source from '../../public/brand/kotauth-positive.svg?raw';
+
+interface Props {
+  height: number;
+  class?: string;
+}
+const { height, class: className } = Astro.props;
+
+const viewBox = source.match(/viewBox="([^"]+)"/)?.[1] ?? '0 0 392.06 103.01';
+const [, , vbW, vbH] = viewBox.split(/\s+/).map(Number);
+const inner = source
+  .replace(/^[\s\S]*?<svg[^>]*>/, '')
+  .replace(/<\/svg>\s*$/, '')
+  .replace(/\s(id|data-name)="[^"]*"/g, ''); // header and footer both render it: no duplicate ids
+const width = Math.round((height * vbW) / vbH);
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox={viewBox}
+  width={width}
+  height={height}
+  fill="currentColor"
+  role="img"
+  aria-label="Kotauth"
+  class:list={['block', className]}
+  set:html={inner}
+/>

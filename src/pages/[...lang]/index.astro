@@ -1,0 +1,132 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Quickstart from '@/components/home/Quickstart.astro';
+import SignInShowcase from '@/components/home/SignInShowcase.astro';
+import { links } from '@/config/site';
+import { t, localeStaticPaths, getLocalizedPath, defaultLocale, type Locale } from '@/i18n';
+
+import overview from '@/assets/screens/console-workspace-overview.webp';
+import signinMethods from '@/assets/screens/console-signin-methods.webp';
+import groupDetail from '@/assets/screens/console-group-detail.webp';
+import auditLog from '@/assets/screens/console-audit-log.webp';
+import portal from '@/assets/screens/portal-two-factor.webp';
+import orianaLogo from '@/assets/oriana/oriana-logo.png';
+import cobalto from '@/assets/oriana/oriana-cobalto.png';
+import connect from '@/assets/oriana/oriana-connect.png';
+import cuenta from '@/assets/oriana/oriana-cuenta.png';
+import factura from '@/assets/oriana/oriana-factura.png';
+import personas from '@/assets/oriana/oriana-personas.png';
+import soporte from '@/assets/oriana/oriana-soporte.png';
+
+export const getStaticPaths = localeStaticPaths;
+
+const locale = (Astro.params.lang ?? defaultLocale) as Locale;
+const i18n = t(locale);
+const h = i18n.home;
+const features = getLocalizedPath('/features', locale);
+
+// Product names are not translated.
+const ecosystem = [
+  { src: cobalto, alt: 'Cobalto' },
+  { src: connect, alt: 'Connect' },
+  { src: cuenta, alt: 'Cuenta' },
+  { src: factura, alt: 'Factura' },
+  { src: personas, alt: 'Personas' },
+  { src: soporte, alt: 'Soporte' },
+];
+const tileImages = [signinMethods, groupDetail, auditLog, portal];
+---
+
+<BaseLayout title={i18n.meta.home.title} description={i18n.meta.home.description} path="/" locale={locale}>
+  <section id="top" class="hero hero-fade pt-16">
+    <div class="wrap flex flex-col items-center gap-12">
+      <div class="flex max-w-[820px] flex-col items-center gap-5 text-center">
+        <h1 class="text-[clamp(38px,4.6vw,62px)] leading-[1.04] tracking-[-0.03em]">{h.hero.title}</h1>
+        <p class="max-w-[620px] text-[18.5px] leading-relaxed">{h.hero.lede}</p>
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <a class="btn btn-on-hero" href={links.quickstart}>{h.hero.getStarted}</a>
+          <a class="obtn" href={links.github}>{h.hero.viewOnGithub}</a>
+        </div>
+        <p class="text-sm">{h.hero.note}</p>
+      </div>
+      <figure class="shot shot-hero w-full">
+        <Image
+          src={overview}
+          alt={h.hero.shotAlt}
+          widths={[640, 960, 1280, 1800, 2360]}
+          sizes="(min-width: 1180px) 1124px, calc(100vw - 56px)"
+          loading="eager"
+          fetchpriority="high"
+        />
+      </figure>
+    </div>
+  </section>
+
+  <section class="bg-kotauth-bg-secondary pb-8 pt-9">
+    <div class="wrap flex flex-wrap items-center justify-between gap-x-12 gap-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-x-9 gap-y-5">
+        <a href={links.oriana} class="inline-flex min-h-[44px] items-center">
+          <Image src={orianaLogo} alt="Oriana" height={34} densities={[1, 2]} class="invert-dark block h-[34px] w-auto" />
+        </a>
+        <p class="max-w-[420px] text-[15px] leading-normal text-kotauth-text-secondary">{h.trust.text}</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-[18px]">
+        {ecosystem.map((e) => <Image class="eco" src={e.src} alt={e.alt} width={40} height={40} densities={[1, 2]} fit="contain" />)}
+      </div>
+    </div>
+  </section>
+
+  <Quickstart copy={h.start} />
+
+  <SignInShowcase copy={h.signin} />
+
+  <section class="border-t border-kotauth-surface-2 bg-kotauth-bg-primary py-[72px]">
+    <div class="wrap flex flex-col gap-9">
+      <h2 class="h2 max-w-[760px]">{h.more.title}</h2>
+      <div class="flex flex-wrap gap-6">
+        {h.more.tiles.map((tile, i) => (
+          <article class="tile">
+            <Image
+              src={tileImages[i]}
+              alt={tile.alt}
+              widths={[480, 720, 1100]}
+              sizes="(min-width: 1180px) 550px, calc(100vw - 56px)"
+              class={i === 3 ? 'tile-img-warm' : undefined}
+            />
+            <div class="tile-body">
+              <h3>{tile.title}</h3>
+              <p>{tile.body}</p>
+              <a href={features}>{h.more.learnMore}</a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="border-t border-kotauth-surface-2 bg-kotauth-bg-secondary py-[72px]">
+    <div class="wrap flex flex-wrap items-center gap-x-14 gap-y-7">
+      <div class="flex min-w-0 flex-[1_1_340px] flex-col gap-3.5">
+        <h2 class="h2">{h.stack.title}</h2>
+        <p class="lead">{h.stack.lede}</p>
+      </div>
+      <ul class="m-0 flex min-w-0 flex-[1.4_1_480px] list-none flex-wrap gap-2.5 p-0">
+        {h.stack.chips.map((chip) => <li class="chip">{chip}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section id="open-source" class="border-t border-kotauth-surface-2 bg-kotauth-bg-primary py-[72px]">
+    <div class="wrap flex flex-wrap items-center justify-between gap-x-14 gap-y-7">
+      <div class="flex min-w-0 max-w-[640px] flex-[1_1_420px] flex-col gap-3.5">
+        <h2 class="h2">{h.openSource.title}</h2>
+        <p class="lead">{h.openSource.lede}</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+        <a class="btn btn-inverse" href={links.github}>{h.openSource.star}</a>
+        <a class="text-link" href={links.contributing}>{h.openSource.contribute}</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

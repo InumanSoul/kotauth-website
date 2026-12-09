@@ -1,0 +1,38 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import { links } from '@/config/site';
+import { t, localeStaticPaths, defaultLocale, type Locale } from '@/i18n';
+
+export const getStaticPaths = localeStaticPaths;
+
+const locale = (Astro.params.lang ?? defaultLocale) as Locale;
+const i18n = t(locale);
+const r = i18n.roadmap;
+---
+
+<BaseLayout title={i18n.meta.roadmap.title} description={i18n.meta.roadmap.description} path="/roadmap" locale={locale}>
+  <PageHero title={r.title} lede={r.lede} />
+
+  <section class="bg-kotauth-bg-primary pb-[72px] pt-9">
+    <div class="wrap">
+      {r.groups.map((g) => (
+        <div class="split">
+          <div class="split-l"><h2>{g.title}</h2><p>{g.note}</p></div>
+          <div class="split-r">
+            {g.items.map((item) => (
+              <p class="li"><strong>{item.title}</strong><span class="d">{item.body}</span></p>
+            ))}
+          </div>
+        </div>
+      ))}
+      <div class="flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-t border-kotauth-surface-2 pt-9">
+        <h2 class="text-[26px] tracking-[-0.01em]">{r.say.title}</h2>
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+          <a class="btn btn-inverse" href={links.discussions}>{r.say.discussion}</a>
+          <a class="text-link" href={links.newIssue}>{r.say.request}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
