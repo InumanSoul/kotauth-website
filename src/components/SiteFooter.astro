@@ -1,0 +1,61 @@
+---
+import Logo from './Logo.astro';
+import { VERSION, links } from '@/config/site';
+import { t, getLocalizedPath, type Locale } from '@/i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const f = t(locale).common.footer;
+const local = (p: string) => getLocalizedPath(p, locale);
+
+const columns = [
+  {
+    title: f.product,
+    items: [
+      { label: f.features, href: local('/features') },
+      { label: f.security, href: local('/security') },
+      { label: f.roadmap, href: local('/roadmap') },
+      { label: f.changelog, href: local('/changelog') },
+    ],
+  },
+  {
+    title: f.resources,
+    items: [
+      { label: f.documentation, href: links.docs },
+      { label: f.apiReference, href: links.apiDocs },
+      { label: f.mcpDocs, href: links.mcpDocs },
+      { label: f.github, href: links.github },
+    ],
+  },
+  {
+    title: f.company,
+    items: [
+      { label: f.contact, href: local('/contact') },
+      { label: f.privacy, href: local('/privacy') },
+      { label: f.terms, href: local('/terms') },
+    ],
+  },
+];
+---
+
+<footer class="bg-kotauth-bg-secondary">
+  <div class="wrap flex flex-wrap gap-x-12 gap-y-8 pb-7 pt-12">
+    <div class="flex flex-[2_1_280px] flex-col items-start gap-3">
+      <Logo height={30} class="text-kotauth-text-primary" />
+      <p class="max-w-[320px] text-sm leading-relaxed text-kotauth-text-secondary">
+        {f.taglineBefore}<a href={links.oriana}>Oriana</a>{f.taglineAfter}
+      </p>
+      <span class="mono border border-kotauth-surface-3 px-[9px] py-[5px] text-xs text-kotauth-text-secondary">
+        {f.license} · v{VERSION}
+      </span>
+    </div>
+    {columns.map((col) => (
+      <div class="foot-col flex-[1_1_140px]">
+        <h2 class="mb-0.5 font-sans text-[13px] font-bold">{col.title}</h2>
+        {col.items.map((item) => <a href={item.href}>{item.label}</a>)}
+      </div>
+    ))}
+  </div>
+</footer>

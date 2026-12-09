@@ -1,0 +1,63 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import { links } from '@/config/site';
+import { getReleaseGroups, type Tag } from '@/lib/changelog';
+import { t, localeStaticPaths, formatDate, defaultLocale, type Locale } from '@/i18n';
+
+export const getStaticPaths = localeStaticPaths;
+
+const locale = (Astro.params.lang ?? defaultLocale) as Locale;
+const i18n = t(locale);
+const c = i18n.changelog;
+const groups = await getReleaseGroups();
+
+const tagClass: Record<Tag, string> = {
+  Added: 'tg tg-add',
+  Changed: 'tg',
+  Fixed: 'tg',
+  Removed: 'tg',
+  Security: 'tg tg-sec',
+  Breaking: 'tg tg-breaking',
+};
+---
+
+<BaseLayout title={i18n.meta.changelog.title} description={i18n.meta.changelog.description} path="/changelog" locale={locale}>
+  <PageHero title={c.title} lede={c.lede} />
+
+  <section class="bg-kotauth-bg-primary pb-[72px] pt-9">
+    <div class="wrap">
+      {c.languageNote && <p class="pb-6 text-sm text-kotauth-text-tertiary">{c.languageNote}</p>}
+      {groups.map((g) => (
+        <div class="split">
+          <div class="split-l">
+            <h2 class="mono">{g.label}</h2>
+            <p><time datetime={g.date}>{formatDate(g.date, locale)}</time></p>
+            {g.current && <span class="badge">{c.current}</span>}
+          </div>
+          <ul class="split-r m-0 list-none p-0" lang="en">
+            {g.entries.map((e) => (
+              <li class="li">
+                <span class={tagClass[e.tag]} lang={locale}>{c.tags[e.tag]}</span>
+                <span class="d text-kotauth-text-primary" set:html={e.html} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+      <p class="border-t border-kotauth-surface-2 pt-7">
+        <a class="text-link" href={links.changelogMd}>{c.older}</a>
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .d :global(code) {
+    font-family: var(--font-mono);
+    font-size: 0.88em;
+    padding: 1px 4px;
+    background: rgb(var(--kotauth-bg-secondary));
+    border: 1px solid rgb(var(--kotauth-surface-2));
+  }
+</style>

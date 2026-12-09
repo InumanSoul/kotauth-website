@@ -1,73 +1,39 @@
-# React + TypeScript + Vite
+# kotauth.com
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The Kotauth marketing site: Astro 7, Tailwind 3, static output served by Cloudflare Workers static assets (`wrangler.jsonc`).
 
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```sh
+pnpm install
+pnpm dev      # http://localhost:4321
+pnpm build    # writes ./dist
+pnpm check    # type-checks pages and translations
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Releasing a new Kotauth version
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+1. Set `VERSION` in `src/config/site.ts` to the new stable tag (never a release candidate).
+2. Build. The changelog page reads `CHANGELOG.md` from GitHub at tag `v{VERSION}` and the build fails
+   if that file's newest release isn't `VERSION`, so the two can't drift.
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+To build offline, point the build at a local copy:
+
+```sh
+KOTAUTH_CHANGELOG_PATH=../kotauth/CHANGELOG.md pnpm build
 ```
+
+The page shows the last 7 minor releases (patches folded in), one row per bullet's bold lead sentence,
+from the Added, Changed, Fixed, Security and Removed sections. See `src/lib/changelog.ts`.
+
+## Where things live
+
+- **Copy:** `src/i18n/en.ts` is the source; `es.ts` and `pt.ts` must match its shape (`pnpm check` catches a missing key).
+- **Pages:** each page exists once under `src/pages/[...lang]/` and is built for `/`, `/es/` and `/pt-br/`.
+  Privacy, terms and 404 keep one file per locale.
+- **Tokens:** `--kotauth-*` variables in `src/styles/global.css`, light on `:root` and dark on `html.dark`,
+  exposed to Tailwind as `kotauth-*` colors. Don't hard-code a color that has a token.
+- **Theme:** an inline script in `BaseLayout.astro`'s `<head>` applies the saved choice (`localStorage`
+  `kotauth-theme`) or the system preference before first paint.
+- **Fonts:** self-hosted through Astro's Fonts API from the `@fontsource` packages, only the weights in use.
+- **Images:** screenshots and Oriana logos in `src/assets/`, rendered with `<Image>`. The Kotauth wordmark
+  comes only from `public/brand/kotauth-positive.svg`, inlined by `src/components/Logo.astro`.
+- **Facts used across pages** (version, links, form endpoint): `src/config/site.ts`.

@@ -1,0 +1,59 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import CardGrid from '@/components/CardGrid.astro';
+import Screenshot from '@/components/Screenshot.astro';
+import { t, localeStaticPaths, getLocalizedPath, defaultLocale, type Locale } from '@/i18n';
+import branding from '@/assets/screens/console-branding-editor.webp';
+import webhook from '@/assets/screens/console-webhook-detail.webp';
+
+export const getStaticPaths = localeStaticPaths;
+
+const locale = (Astro.params.lang ?? defaultLocale) as Locale;
+const i18n = t(locale);
+const f = i18n.features;
+const s = f.sections;
+---
+
+<BaseLayout title={i18n.meta.features.title} description={i18n.meta.features.description} path="/features" locale={locale}>
+  <PageHero title={f.title} lede={f.lede} />
+
+  <section class="sec bg-kotauth-bg-primary">
+    <div class="wrap">
+      <div class="sh"><h2 class="h2">{s.signin.title}</h2><p class="lead">{s.signin.lede}</p></div>
+      <CardGrid cards={s.signin.cards} />
+    </div>
+  </section>
+
+  <section class="sec bg-kotauth-bg-secondary">
+    <div class="wrap">
+      <div class="sh"><h2 class="h2">{s.customer.title}</h2><p class="lead">{s.customer.lede}</p></div>
+      <Screenshot src={branding} alt={s.customer.shotAlt} caption={s.customer.shotCaption} />
+      <CardGrid cards={s.customer.cards} />
+    </div>
+  </section>
+
+  <section class="sec bg-kotauth-bg-primary">
+    <div class="wrap">
+      <div class="sh"><h2 class="h2">{s.security.title}</h2><p class="lead">{s.security.lede}</p></div>
+      <CardGrid cards={s.security.cards} />
+    </div>
+  </section>
+
+  <section class="sec bg-kotauth-bg-secondary">
+    <div class="wrap">
+      <div class="sh"><h2 class="h2">{s.build.title}</h2><p class="lead">{s.build.lede}</p></div>
+      <Screenshot src={webhook} alt={s.build.shotAlt} caption={s.build.shotCaption} />
+      <CardGrid cards={s.build.cards} />
+    </div>
+  </section>
+
+  <section class="border-t border-kotauth-surface-2 bg-kotauth-bg-primary py-10">
+    <div class="wrap flex flex-wrap items-center justify-between gap-x-8 gap-y-2.5">
+      <p class="text-base leading-normal text-kotauth-text-secondary">
+        <strong class="text-kotauth-text-primary">{f.notYet.label}</strong> {f.notYet.text}
+      </p>
+      <a class="text-link" href={getLocalizedPath('/roadmap', locale)}>{f.notYet.link}</a>
+    </div>
+  </section>
+</BaseLayout>

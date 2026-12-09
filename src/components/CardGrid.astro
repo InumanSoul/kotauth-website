@@ -1,0 +1,15 @@
+---
+interface Props {
+  cards: { title: string; body: string }[];
+}
+const { cards } = Astro.props;
+---
+
+<div class="card-grid">
+  {cards.map((c) => (
+    <div class="card">
+      <h3>{c.title}</h3>
+      <p>{c.body}</p>
+    </div>
+  ))}
+</div>
